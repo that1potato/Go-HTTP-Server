@@ -31,12 +31,13 @@ func main() {
     handler := http.FileServer(http.Dir("."))
 
     apiPrepend := "/api"
-
     serveMux.Handle("/app/", http.StripPrefix("/app", apiCfg.middlewareMetricsInc(handler)))
     serveMux.Handle(fmt.Sprintf("GET %s/healthz", apiPrepend),
         apiCfg.middlewareMetricsInc(http.HandlerFunc(healthzHandler)))
-    serveMux.Handle(fmt.Sprintf("GET %s/metrics", apiPrepend), http.HandlerFunc(apiCfg.metricsHandler))
     serveMux.Handle(fmt.Sprintf("POST %s/reset", apiPrepend), http.HandlerFunc(apiCfg.resetHandler))
+
+    adminPrepend := "/admin"
+    serveMux.Handle(fmt.Sprintf("GET %s/metrics", adminPrepend), http.HandlerFunc(apiCfg.metricsHandler))
 
     log.Fatal(server.ListenAndServe())
 }
