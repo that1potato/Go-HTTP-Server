@@ -34,10 +34,10 @@ func main() {
     serveMux.Handle("/app/", http.StripPrefix("/app", apiCfg.middlewareMetricsInc(handler)))
     serveMux.Handle(fmt.Sprintf("GET %s/healthz", apiPrepend),
         apiCfg.middlewareMetricsInc(http.HandlerFunc(healthzHandler)))
-    serveMux.Handle(fmt.Sprintf("POST %s/reset", apiPrepend), http.HandlerFunc(apiCfg.resetHandler))
 
     adminPrepend := "/admin"
     serveMux.Handle(fmt.Sprintf("GET %s/metrics", adminPrepend), http.HandlerFunc(apiCfg.metricsHandler))
+    serveMux.Handle(fmt.Sprintf("POST %s/reset", adminPrepend), http.HandlerFunc(apiCfg.resetHandler))
 
     log.Fatal(server.ListenAndServe())
 }
