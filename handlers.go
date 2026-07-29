@@ -3,9 +3,10 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
-	"log"
 	"io"
+	"log"
+	"net/http"
+	"strings"
 )
 
 func (cfg *apiConfig) metricsHandler(w http.ResponseWriter, r *http.Request){
@@ -39,7 +40,7 @@ func validateChirpHandler(w http.ResponseWriter, r *http.Request){
         Error string `json:"error"`
     }
     type validResponse struct {
-        Valid bool `json:"valid"`
+        CleanedBody string `json:"cleaned_body"`
     }
 
     // decode the request body
@@ -77,7 +78,22 @@ func validateChirpHandler(w http.ResponseWriter, r *http.Request){
         return
     }
 
-    response := validResponse{Valid: true}
+    // cleanup
+    words := map[string]bool{
+	"kerfuffle": true,
+	"sharbert":  true,
+	"fornax":    true,
+    }
+    replacement := "****"
+    splitted := strings.Split(request.Body, " ")
+    for i, word := range splitted {
+        if words[strings.ToLower(word)] {
+            splitted[i] = replacement
+        }
+    }
+    cleanedUpBody := strings.Join(splitted, " ")
+
+    response := validResponse{CleanedBody: cleanedUpBody}
     data, err := json.Marshal(response)
     if err != nil {
 			log.Printf("Error marshalling JSON: %s", err)
