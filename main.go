@@ -1,14 +1,21 @@
 package main
 
 import (
-    "fmt"
+	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"sync/atomic"
+	"database/sql"
+	"github.com/joho/godotenv"
+	"example.com/go-server/internal/database"
+
+	_ "github.com/lib/pq"
 )
 
 type apiConfig struct {
     fileserverHits atomic.Int32
+    dbQueries *database.Queries
 }
 
 func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
@@ -20,13 +27,25 @@ func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
 }
 
 func main() {
+    godotenv.Load() // load from .env
+
+    // connecting to the database
+    dbURL := os.Getenv("DB_URL")
+    db, err := sql.Open("postgres", dbURL) // *sql.DB: connection-pool manager
+    if err != nil {
+        log.Fatal("Error connecting to database")
+    }
+    dbQueries := database.New(db) // *database.Queries: generated SQL methods using db
+
+
+    // start http server
     serveMux := http.NewServeMux()
     server := &http.Server{
         Addr: ":8080",
         Handler: serveMux,
     }
 
-    apiCfg := apiConfig{}
+    apiCfg := apiConfig{dbQueries: dbQueries}
 
     handler := http.FileServer(http.Dir("."))
 
