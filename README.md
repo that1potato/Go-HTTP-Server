@@ -1,4 +1,7 @@
 # Go-HTTP-Server
+
+**This repo contains zero AI code**
+
 A go http server from scratch with storage and autentication.
 
 ## Endpoints
